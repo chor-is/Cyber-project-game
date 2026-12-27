@@ -1,0 +1,4 @@
+secrets.json
+stage*_solver.py
+__pycache__/
+.DS_Store
