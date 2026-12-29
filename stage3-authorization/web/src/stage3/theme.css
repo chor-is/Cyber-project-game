@@ -1,0 +1,19 @@
+/* Import this from the site's Tailwind entry CSS, after @import 'tailwindcss'. */
+@source './';
+
+@theme {
+  --color-s3-paper: #f3efe4;
+  --color-s3-card: #fbf9f3;
+  --color-s3-ink: #1c2230;
+  --color-s3-muted: #555b66;
+  --color-s3-line: #c6bea9;
+  --color-s3-deny: #a3241b;
+  --color-s3-allow: #1d6a41;
+  --font-s3: 'Sarabun', 'Noto Sans Thai', 'Leelawadee UI', Thonburi, Tahoma, system-ui, sans-serif;
+}
+
+/* Visible focus for keyboard users. */
+.s3-root :focus-visible {
+  outline: 3px solid var(--color-s3-ink);
+  outline-offset: 2px;
+}

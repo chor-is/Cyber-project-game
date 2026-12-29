@@ -1,0 +1,36 @@
+# สำหรับรันด่าน 3 แยกเดี่ยวบนเครื่องตัวเอง พอร์ตเปิดเฉพาะ 127.0.0.1
+name: cpectf-stage3-mls
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stage3
+      POSTGRES_DB: stage3
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U stage3 -d stage3"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://stage3:${POSTGRES_PASSWORD}@db:5432/stage3?sslmode=disable
+      FLAG_SECRET: ${FLAG_SECRET:?set FLAG_SECRET in .env}
+      FLAG_PREFIX: ${FLAG_PREFIX:-CPECTF}
+      STAGE3_DEV: ${STAGE3_DEV:-}
+      LISTEN_ADDR: 0.0.0.0:8084
+    ports:
+      - "127.0.0.1:8084:8084"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

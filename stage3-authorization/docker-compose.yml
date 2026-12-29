@@ -1,0 +1,47 @@
+# Stand-alone run of stage 3 for development and demos. Ports are local only.
+name: cpectf-stage3
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stage3
+      POSTGRES_DB: stage3
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stage3 -d stage3"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://stage3:${POSTGRES_PASSWORD}@db:5432/stage3?sslmode=disable
+      FLAG_SECRET: ${FLAG_SECRET:?set FLAG_SECRET in .env}
+      FLAG_PREFIX: ${FLAG_PREFIX:-CPECTF}
+      STAGE3_DEV: ${STAGE3_DEV:?set STAGE3_DEV=1 in .env to run the dev server}
+      LISTEN_ADDR: 0.0.0.0:8083
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    environment:
+      API_TARGET: http://api:8083
+    ports:
+      - "127.0.0.1:5183:5183"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
